@@ -1,0 +1,28 @@
+
+
+services:
+  apache-ssl:
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: apache-ssl-php
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Opcional: montar volumen para persistir certificados entre reinicios
+      - ssl_data:/etc/apache2/ssl
+      # Opcional: montar directorio html para desarrollo
+      - ./html:/var/www/html:Z
+      - ./ssl/openssl.conf:/ssl-config/openssl.conf:ro
+    restart: unless-stopped
+    networks:
+      - apache-network
+
+volumes:
+  ssl_data:
+    driver: local
+
+networks:
+  apache-network:
+    driver: bridge
